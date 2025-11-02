@@ -10,9 +10,9 @@ class TabelaHash {
     struct No {
         //pergunta = guarada a pergunta , valor resposta é o quanto que a questão da de dinheiro, dificuldade é o nível da pergunta(de 1 a 3)
         int chave;
+        string tipo_pergunta;// 1 = código faltando, 2 = pergunta de conceito, 3= pergunta de usos de software
         string pergunta;
         char resposta; // 'a', 'b', 'c', 'd'
-        int tipo_pergunta;// 1 = código faltando, 2 = pergunta de conceito, 3= pergunta de usos de software
         int dificuldade;// Questões fáceis (1)valem 10.000, médias (2) 50.000 e difíceis (3) 100.000
         No* prox;
     };
@@ -31,14 +31,14 @@ class TabelaHash {
         }
     }
 
-    void inserir(int chave, string pergunta, char resposta, int tipo_pergunta, int dificuldade) {
+    void inserir(int chave, string tipo_pergunta, string pergunta, char resposta, int dificuldade) {
         int posicao = funcaoHash(chave);
         No* temp = tabelaHash[posicao];
         while (temp != NULL) {
             if (temp->chave == chave) {
+                temp->tipo_pergunta = tipo_pergunta;
                 temp->pergunta = pergunta;
                 temp->resposta = resposta;
-                temp->tipo_pergunta = tipo_pergunta;
                 temp->dificuldade = dificuldade;
                 return;
             }
@@ -66,7 +66,7 @@ class TabelaHash {
         return "Não encontrado";
     }
 
-    int buscarTipo(int chave) {
+    string buscarTipo(int chave) {
         int posicao = funcaoHash(chave);
         No* temp = tabelaHash[posicao];
         while (temp != NULL) {
@@ -75,7 +75,7 @@ class TabelaHash {
             }
             temp = temp->prox;
         }
-        return -1;
+        return "Não encontrado";
     }
     int buscarDificuldade(int chave) {
         int posicao = funcaoHash(chave);
@@ -197,25 +197,25 @@ class Grafo {
             if(matrizAdj[pergunt_atual][i] > 0){
                 if(matrizAdj[pergunt_atual][i] > i_maior){
                     i_maior = matrizAdj[pergunt_atual][i];
-                    cout<<"i_maior: "<< i_maior << endl;
+                    cout<<"i_maior: "<< i_maior << endl;//DEBUG
                     p_dificil = i;
-                    cout<<"p_dificil: "<< p_dificil << endl;
+                    cout<<"p_dificil: "<< p_dificil << endl;//DEBUG
                 }
                 if(matrizAdj[pergunt_atual][i] < i_menor){
                     i_menor = matrizAdj[pergunt_atual][i];
-                    cout<<"i_menor: "<< i_menor << endl;
+                    cout<<"i_menor: "<< i_menor << endl;//DEBUG
                     p_facil = i;
-                    cout<<"p_facil: "<< p_facil << endl;
+                    cout<<"p_facil: "<< p_facil << endl;//DEBUG
 
                 }
                 
             }
         }
         if(acertou){
-            cout<<"Escolhendo pergunta dificil: "<< p_dificil << endl;
+            cout<<"Escolhendo pergunta dificil: "<< p_dificil << endl;//DEBUG
             return p_dificil ;
         }else{
-            cout<<"Escolhendo pergunta facil: "<< p_facil << endl;
+            cout<<"Escolhendo pergunta facil: "<< p_facil << endl;//DEBUG
             return p_facil ;
         }
     }
@@ -256,11 +256,26 @@ class Grafo {
 int main()
 {
     TabelaHash perguntas;
-    //perguntas.inserir(ID, "texto formatado com \\n certinho", 'resposta', tipo, dificuldade);
-
-    perguntas.inserir(1, "Considerando o código em SQL a seguir, complete a consulta para selecionar apenas os produtos com preço maior que 100:\n\nSELECT nome, preco\nFROM produtos\nWHERE _______________;\n\nAlternativas:\n\na) preco > 100\nb) preco < 100\nc) nome > 100\nd) preco = 100", 'a', 1, 1);
-    perguntas.inserir(2, "O código em C++ deve empilhar um novo elemento no topo da pilha. Há um X faltando que precisa ser substituído pela opção correta.\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int pilha[5];\n    int topo = -1;\n\n    int valor = 10;\n\n    if (topo < 4) {\n        topo++;\n        X;\n        cout << \"Elemento empilhado: \" << valor;\n    } else {\n        cout << \"Pilha cheia!\";\n    }\n}\n\nA) pilha[topo] = valor;\nB) topo = pilha[valor];\nC) valor = pilha[topo];\nD) pilha[valor] = topo;\nE) topo = valor;", 'A', 1, 2);
-    perguntas.inserir(3, "Qual das opções abaixo **representa um dos principais valores do Manifesto Ágil**?\n\nA) Processos e ferramentas acima de indivíduos e interações.\nB) Seguir um plano acima de responder a mudanças.\nC) Contrato rígido com o cliente acima de colaboração.\nD) Indivíduos e interações acima de processos e ferramentas.\nE) Documentação completa acima de software em funcionamento.", 'D', 2, 1);
+    //perguntas.inserir(ID, tipo["COD", "CONC", "SOFT"],"texto formatado com \\n certinho", 'resposta', dificuldade[1,2,3]);
+    perguntas.inserir(1,"COD",  "Considerando o código em SQL a seguir, complete a consulta para selecionar apenas os produtos com preço maior que 100:\n\nSELECT nome, preco\nFROM produtos\nWHERE _______________;\n\nAlternativas:\n\na) preco > 100\nb) preco < 100\nc) nome > 100\nd) preco = 100", 'A', 1);
+    perguntas.inserir(2, "COD", "lista = [5, 10, 15, 20, 25]\\nsoma = 0\\nfor i in range(0, 3):\\n    soma += lista[i]\\nprint(soma)\\n\\nQual valor será exibido ao final da execução?\\n\\nA) 15\\nB) 30\\nC) 45\\nD) 50\\nE) 60", 'C', 1);
+    perguntas.inserir(3, "COD","O código em C++ deve empilhar um novo elemento no topo da pilha. Há um X faltando que precisa ser substituído pela opção correta.\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int pilha[5];\n    int topo = -1;\n\n    int valor = 10;\n\n    if (topo < 4) {\n        topo++;\n        X;\n        cout << \"Elemento empilhado: \" << valor;\n    } else {\n        cout << \"Pilha cheia!\";\n    }\n}\n\nA) pilha[topo] = valor;\nB) topo = pilha[valor];\nC) valor = pilha[topo];\nD) pilha[valor] = topo;\nE) topo = valor;", 'A', 2);
+    perguntas.inserir(4, "COD", "let count = 0;\\nfor (let i = 0; i < 3; i++) {\\n    for (let j = 2; j >= 0; j--) {\\n        if (i === j) count += 2;\\n        else count += 1;\\n    }\\n}\\nconsole.log(count);\\n\\nQual o valor final de count?\\n\\nA) 9\\nB) 10\\nC) 11\\nD) 12\\nE) 13", 'D', 2);
+    perguntas.inserir(5, "COD", "#include <iostream>\\nusing namespace std;\\n\\nstruct Node {\\n    int data;\\n    Node* next;\\n};\\n\\nbool buscar(Node* head, int x) {\\n    Node* atual = head;\\n    while (atual != nullptr) {\\n        if (______________) // Complete a condição para encontrar o elemento\\n            return true;\\n        atual = atual->next;\\n    }\\n    return false;\\n}\\n\\nAlternativas:\\n\\na) atual->data == x \\nb) atual->next == x\\nc) atual == x\\nd) atual->data != x", 'A', 3);
+    //perguntas sobre conceitos
+    perguntas.inserir(6, "CONC","Qual das opções abaixo **representa um dos principais valores do Manifesto Ágil**?\n\nA) Processos e ferramentas acima de indivíduos e interações.\nB) Seguir um plano acima de responder a mudanças.\nC) Contrato rígido com o cliente acima de colaboração.\nD) Indivíduos e interações acima de processos e ferramentas.\nE) Documentação completa acima de software em funcionamento.", 'D', 1);
+    perguntas.inserir(7, "CONC", "Qual das opções abaixo representa a principal característica de uma fila (queue) em estruturas de dados?\\n\\nA) Inserção e remoção de elementos em qualquer posição.\\nB) Último a entrar, primeiro a sair (LIFO).\\nC) Primeiro a entrar, primeiro a sair (FIFO).\\nD) Elementos ordenados automaticamente por valor.\\nE) Todos os elementos ocupam posições fixas na memória.", 'C', 1);
+    perguntas.inserir(8, "CONC", "Em programação orientada a objetos, qual das opções abaixo melhor descreve o conceito de polimorfismo?\\n\\nA) A capacidade de um objeto assumir diferentes formas ou comportamentos.\\nB) A herança de atributos de uma classe pai para uma classe filha.\\nC) A criação de objetos que não podem ser modificados.\\nD) A ocultação dos detalhes internos de um objeto.\\nE) A execução de métodos apenas em tempo de compilação.", 'A', 2);
+    perguntas.inserir(9, "CONC", "Em linguagens de programação, qual das alternativas descreve corretamente uma função recursiva?\\n\\nA) Uma função que não retorna valores\\nB) Uma função que chama a si mesma\\nC) Uma função usada apenas para inicializar variáveis\\nD) Uma função que só pode ser chamada uma vez\\nE) Uma função que não aceita parâmetros.", 'B', 2);
+    perguntas.inserir(10, "CONC", "Qual dos seguintes algoritmos é mais indicado para ordenar grandes volumes de dados de forma eficiente em tempo médio O(n log n)?\\n\\nA) Bubble Sort\\nB) Selection Sort\\nC) Quick Sort\\nD) Insertion Sort\\nE) Linear Search.", 'C', 3);
+    //perguntas sobre software
+    perguntas.inserir(11, "SOFT","No uso do **GitHub**, qual é a **principal função de um “pull request”**?\n\nA) Criar um novo repositório remoto.\nB) Solicitar que suas alterações sejam revisadas e mescladas em outro branch.\nC) Clonar um repositório de outro usuário.\nD) Excluir um branch que não está sendo usado.\nE) Baixar o código mais recente do repositório remoto.", 'B', 1);
+    perguntas.inserir(11, "SOFT", "No uso do **GitHub**, qual é a **principal função de um “pull request”**?\\n\\nA) Criar um novo repositório remoto.\\nB) Solicitar que suas alterações sejam revisadas e mescladas em outro branch.\\nC) Clonar um repositório de outro usuário.\\nD) Excluir um branch que não está sendo usado.\\nE) Baixar o código mais recente do repositório remoto.", 'B', 1);
+    perguntas.inserir(12, "SOFT", "No Git, qual comando é usado para baixar as alterações do repositório remoto e atualizar o branch local?\\n\\nA) git pull\\nB) git clone\\nC) git fetch\\nD) git push\\nE) git merge", 'A', 1);
+    perguntas.inserir(13, "SOFT", "Qual a principal função de uma IDE (Integrated Development Environment)?\\n\\nA) Armazenar código em repositórios remotos.\\nB) Fornecer um ambiente completo para escrever, depurar e testar código.\\nC) Executar apenas scripts de banco de dados.\\nD) Gerenciar versões de arquivos de texto.\\nE) Criar apenas interfaces gráficas.", 'B', 2);
+    perguntas.inserir(14, "SOFT", "Qual das opções representa um framework JavaScript popular para construção de interfaces web?\\n\\nA) Django\\nB) Flask\\nC) React\\nD) PostgreSQL\\nE) Git", 'C', 2);
+    perguntas.inserir(15, "SOFT", "Em HTML5, qual elemento é mais adequado para conteúdo que deve ser identificado como rodapé do documento ou de uma seção?\\n\\nA) <footer>\\nB) <aside>\\nC) <main>\\nD) <article>\\nE) <section>", 'A', 3);
+    
     //lista com o numero de perguntas e id
     int num_perguntas[15] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
 
@@ -292,11 +307,11 @@ int main()
 
 
         // sistema para checar o tipo de pergunta
-        if(perguntas.buscarTipo(p_atual) == 1){
+        if(perguntas.buscarTipo(p_atual) == "COD"){
             cout << "Tipo de pergunta: Código faltando" << endl;
-        }else if(perguntas.buscarTipo(p_atual) == 2){
+        }else if(perguntas.buscarTipo(p_atual) == "CONC"){
             cout << "Tipo de pergunta: Pergunta de conceito" << endl;
-        }else if(perguntas.buscarTipo(p_atual) == 3){
+        }else if(perguntas.buscarTipo(p_atual) == "SOFT"){
             cout << "Tipo de pergunta: Pergunta de usos de software" << endl;
         }
         if(perguntas.buscarDificuldade(p_atual) == 1){
