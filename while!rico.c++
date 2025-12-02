@@ -14,7 +14,7 @@ class TabelaHash {
         string pergunta;
         char resposta; // 'a', 'b', 'c', 'd'
         int dificuldade;// Questões fáceis (1)valem 10.000, médias (2) 50.000 e difíceis (3) 100.000
-        No* prox;
+        No* prox; 
     };
 
     No* tabelaHash[MAX];
@@ -77,6 +77,7 @@ class TabelaHash {
         }
         return "Não encontrado";
     }
+    
     int buscarDificuldade(int chave) {
         int posicao = funcaoHash(chave);
         No* temp = tabelaHash[posicao];
@@ -88,6 +89,7 @@ class TabelaHash {
         }
         return -1;
     }
+    
     int buscarResposta(int chave) {
         int posicao = funcaoHash(chave);
         No* temp = tabelaHash[posicao];
@@ -99,166 +101,68 @@ class TabelaHash {
         }
         return -1;
     }
-
-
-
-    void remover(int chave) {
-        int posicao = funcaoHash(chave);
-        No* temp = tabelaHash[posicao];
-        No* ant = NULL;
-        while (temp != NULL) {
-            if (temp->chave == chave) {
-                if (ant == NULL) {
-                    tabelaHash[posicao] = temp->prox;
-                } else {
-                    ant->prox = temp->prox;
-                }
-                delete temp;
-                return;
-            }
-            ant = temp;
-            temp = temp->prox;
-        }
-    }
-
-    void mostrarTabela() {
-        for (int i = 0; i < MAX; i++) {
-            cout << i << " --> ";
-            No* temp = tabelaHash[i];
-            while (temp != NULL) {
-                cout << "(" << temp->chave << ", " << temp->pergunta << ") ";
-                temp = temp->prox;
-            }
-            cout << endl;
-        }
-    }
 };
-class Grafo {
+
+class ArvoreBinaria {
   private:
-    int numVertices;                          
-    int matrizAdj[MAX_VERTICES][MAX_VERTICES]; 
-    int vertices[MAX_VERTICES];               
+  struct No{
+      int chave;
+      No* esquerda; //se errar
+      No* direita; //se acertar
+  };
+    No* raiz= NULL;
 
   public:
-    Grafo(int n, int perguntas[]) {
-        if (n > MAX_VERTICES) {
-            numVertices = MAX_VERTICES;
-        } else {
-            numVertices = n;
-        }
-
-        for (int i = 0; i < numVertices; i++) {
-            for (int j = 0; j < numVertices; j++) {
-                matrizAdj[i][j] = 0;
-            }
-        }
-
-        for (int i = 0; i < numVertices; i++) {
-            vertices[i] = perguntas[i];
-        }
-    }
-
-    void adicionarAresta(int v1, int v2, int peso) { //peso vai ser a dificuldade da pergunta, se ele acertar, ele ganha o valor baseado na dificuldade
-        if (v1 >= 0 && v1 < numVertices && v2 >= 0 && v2 < numVertices && peso > 0) {
-            matrizAdj[v1][v2] = peso;
-        //    matrizAdj[v2][v1] = peso; //Como existe jogo de ida e jogo de volta, o grafo é direcionado, portanto, remover esta linha
-        }
-    }
-
-    void mostrarMatriz() { 
-        cout << "\nMatriz de Adjacências:" << endl;
-
-        cout << "       ";
-        for (int j = 0; j < numVertices; j++) {
-            cout << vertices[j] << "   ";
-        }
-        cout << endl;
-
-        for (int i = 0; i < numVertices; i++) {
-            cout << vertices[i] << "  ";
-            for (int j = 0; j < numVertices; j++) {
-                cout << "  " << matrizAdj[i][j] << "  ";
-            }
-            cout << endl;
-        }
-    }
-
-    void mostrarVertices() {
-        cout << "\nVértices:" << endl;
-        for (int i = 0; i < numVertices; i++) {
-            cout << i << " -> " << vertices[i] << endl;
-        }
-    }
-    //funcao para escolher o próximo caminho baseado na resposta do jogador
-    int escolhaCaminho(int pergunta_atual, bool acertou) {
-        int i_maior = -1, i_menor = 999;
-        int p_dificil = -1, p_facil = -1;
-        for (int i = 0; i < MAX_VERTICES ; i++) {
-            if(matrizAdj[pergunta_atual][i] > 0){
-                if(matrizAdj[pergunta_atual][i] > i_maior){
-                    i_maior = matrizAdj[pergunta_atual][i];
-                    cout<<"i_maior: "<< i_maior << endl;//DEBUG
-                    p_dificil = i;
-                    cout<<"p_dificil: "<< p_dificil << endl;//DEBUG
-                    
-                }
-                if(matrizAdj[pergunta_atual][i] < i_menor){
-                    i_menor = matrizAdj[pergunta_atual][i];
-                    cout<<"i_menor: "<< i_menor << endl;//DEBUG
-                    p_facil = i;
-                    cout<<"p_facil: "<< p_facil << endl;//DEBUG
-                    
-                }
-                
-            }
-        }
-
-        if(acertou && p_dificil != -1){
-            cout<<"Escolhendo pergunta dificil: "<< p_dificil << endl;//DEBUG
-            return p_dificil ;
-        }else if (!acertou && p_facil != -1) {
-            cout<<"Escolhendo pergunta facil: "<< p_facil << endl;//DEBUG
-            return p_facil ;
-        }else{
-            return 0;
-        }
-    }
-
-    int pesoAresta(int v1, int v2) { //Alterar para retornar o placar (string)
-        if (v1 >= 0 && v1 < numVertices && v2 >= 0 && v2 < numVertices) {
-            return matrizAdj[v1][v2];
-        }
-        return -1; //não encontrado
-    }
-
-    int indiceVertice(int pergunta) {
-        for (int i = 0; i < numVertices; i++) {
-            if (vertices[i] == pergunta) {
-                return i;
-            }
-        }
-        return -1; //não encontrado
-    }
-
-    int grauVertice(int indice) { 
-        if (indice < 0 || indice >= numVertices) {
-            return -1;
-        }
-
-        int grau = 0;
-        for (int j = 0; j < numVertices; j++) {
-            if (matrizAdj[indice][j] > 0) {
-                grau++;
-            }
-        }
-        return grau;
+    No* criarNo(int chave) {
+		No* n = new No;
+		n -> chave= chave;
+		n -> esquerda = NULL;
+		n -> direita = NULL;
+		return n;
+	}
+    void criarArvore(){
+        //nivel 1
+        raiz = criarNo(1);
+        
+        //nivel 2    
+        raiz->direita = criarNo(3);   // acertou
+        raiz->esquerda = criarNo(6);  // errou
+        
+        //nivel 3 
+        raiz->direita->direita = criarNo(5);    // 1->3 acertou
+        raiz->direita->esquerda = criarNo(7);   // 1->3 errou
+        raiz->esquerda->direita = criarNo(13);  // 1->6 acertou
+        raiz->esquerda->esquerda = criarNo(2);  // 1->6 errou
+        
+        //nivel 4
+        raiz->direita->direita->esquerda = criarNo(9);  // 5 errou
+        raiz->direita->direita->direita = criarNo(15);  // 5 acertou
+        raiz->direita->esquerda->direita = criarNo(8);   // 7 acertou
+        raiz->direita->esquerda->esquerda = criarNo(11); // 7 errou
+        raiz->esquerda->direita->direita = criarNo(15);  // 13 acertou
+        raiz->esquerda->direita->esquerda = criarNo(10); // 13 errou
+        raiz->esquerda->esquerda->direita = criarNo(14);  // 2 acertou
+        raiz->esquerda->esquerda->esquerda = criarNo(10); // 2 errou
+        
+        // nivel 5
+        raiz->direita->direita->esquerda->direita = criarNo(15); // 9 acertou
+        raiz->direita->direita->esquerda->esquerda = criarNo(6); // 9 errou
+        raiz->direita->esquerda->esquerda->direita = criarNo(8); // 11 acertou
+        raiz->direita->esquerda->esquerda->esquerda = criarNo(6); // 11 errou
+        raiz->direita->esquerda->direita->direita = criarNo(15); // 8 acertou
+        raiz->direita->esquerda->direita->esquerda = criarNo(10); // 8 errou
+        raiz->direita->direita->direita->esquerda = criarNo(4); // 15 errou
+        raiz->esquerda->direita->esquerda->direita = criarNo(4);   // 10 acertou
+        raiz->esquerda->direita->esquerda->esquerda = criarNo(12); // 10 errou
+        raiz->esquerda->esquerda->direita->direita = criarNo(15);  // 14 acertou
+        raiz->esquerda->esquerda->direita->esquerda = criarNo(12); // 14 errou
+        
     }
 };
-
-
 
 int main()
 {
+    ArvoreBinaria arvorezinha; 
     TabelaHash perguntas;
     //perguntas.inserir(ID, tipo["COD", "CONC", "SOFT"], dificuldade[1,2,3]"texto formatado com \\n certinho", 'resposta');
     // perguntas de código
@@ -284,40 +188,8 @@ int main()
 
     //lista com o numero de perguntas e id
     int num_perguntas[15] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
-
-    Grafo caminho(15,num_perguntas);
-    //caminho.adicionarAresta(pergunta1, pergunta2, dificuldade da próxima pergunta);
-    //rodada 1
-    caminho.adicionarAresta(1, 3, 2);//da pergunta 1 para a 2, a dificuldade da próxima pergunta é 2
-    caminho.adicionarAresta(1, 6, 1);//errado
-    //rodada 2
-    caminho.adicionarAresta(3, 5, 3);//certa
-    caminho.adicionarAresta(3, 7, 1);//errado
-    caminho.adicionarAresta(6, 13, 2);//certa
-    caminho.adicionarAresta(6, 2, 1);//errado
-    //rodada 3
-    caminho.adicionarAresta(5, 9, 2);//errado
-    caminho.adicionarAresta(5, 15, 3);//certa
-    caminho.adicionarAresta(7,8,2);//certa
-    caminho.adicionarAresta(7,11,1);//errado
-    caminho.adicionarAresta(13,15, 3);//certa
-    caminho.adicionarAresta(13 ,10, 1);//errado
-    caminho.adicionarAresta(2, 14, 2);//certa
-    caminho.adicionarAresta(2,10,1);//errado
-    //rodada 4
-    caminho.adicionarAresta(9, 15, 3);//certa
-    caminho.adicionarAresta(9,6,2);//errado
-    caminho.adicionarAresta(11,8,2);//certa
-    caminho.adicionarAresta(11,6,1);//errado
-    caminho.adicionarAresta(8,15,3);//certa
-    caminho.adicionarAresta(8,10,2);//errado
-    caminho.adicionarAresta(15,4,2);//errado
-    caminho.adicionarAresta(10,4,1);//certa
-    caminho.adicionarAresta(10,12,1);//errado
-    caminho.adicionarAresta(14,15,2);//certo
-    caminho.adicionarAresta(14,12,1);//errado
-
     
+    arvorezinha.criarArvore();
 
     string nome;
     cout << "Bem vindo ao jogo while(!rico)! \nPara comerçar, digite seu nome:" << endl;
