@@ -158,6 +158,21 @@ class ArvoreBinaria {
         raiz->esquerda->esquerda->direita->esquerda = criarNo(12); // 14 errou
         
     }
+    
+    //escolher caminho de acordo com acertos
+     int escolhaCaminho(int chave, bool acerto) {
+        No* atual = raiz;
+
+        while (atual != NULL) {
+            if (atual->chave == chave) {
+                if (acerto==true && atual->direita!=NULL) return atual->direita->chave;
+                if (acerto==false && atual->esquerda!=NULL) return atual->esquerda->chave;
+                return 0;
+            }
+        }
+
+        return 0;
+    }
 };
 
 int main()
@@ -213,8 +228,6 @@ int main()
         cout << "\n------------------------" << endl;
         cout << "Rodada Atual: " << rodada << endl;
 
-
-        // sistema para checar o tipo de pergunta
         if(perguntas.buscarTipo(p_atual) == "COD"){
             cout << "Tipo de pergunta: Código faltando" << endl;
         }else if(perguntas.buscarTipo(p_atual) == "CONC"){
@@ -232,14 +245,12 @@ int main()
         cout << perguntas.buscarPergunta(p_atual) << endl;
 
         cin >> resposta;
-        resposta  = toupper(resposta); //converter para maiúscula para facilitar a comparação
+        resposta  = toupper(resposta);
         cout << "\033[2J\033[1;1H";
- 
 
         if(resposta == perguntas.buscarResposta(p_atual) ){
             resposta_certa = true;
             cout << "Certa Reposta!" << endl;
-            //adicionar dinheiro baseado na dificuldade e multiplicador
             if(perguntas.buscarDificuldade(p_atual) == 1){
                 dinheiro += 20000 * multiplicador;
             }else if(perguntas.buscarDificuldade(p_atual) == 2){
@@ -251,31 +262,29 @@ int main()
             multiplicador += 0.5;
             cout << "Seu multiplicador agora é: " << multiplicador << endl;
             //avançar para a próxima pergunta mais dificil
-            p_atual = caminho.escolhaCaminho(p_atual, resposta_certa);
-           //avançar através das conexões do grafo
+            p_atual = arvorezinha.escolhaCaminho(p_atual, resposta_certa);
+            //avançar através das conexões do grafo
 
         }else{
             resposta_certa = false;
             cout << "Resposta Errada!" <<endl;
             //Tirar o  dinheiro baseado na dificuldade e resetar o multiplicador
-            if(perguntas.buscarDificuldade(p_atual) == 1){
-                dinheiro -= dinheiro/2;
-            }else if(perguntas.buscarDificuldade(p_atual) == 2){
-                dinheiro -= dinheiro/2 ;
-            }else if(perguntas.buscarDificuldade(p_atual) == 3){
-                dinheiro -= dinheiro/2 ;
-            }
+            dinheiro -= dinheiro/2;
             if(dinheiro < 0) dinheiro = 0; 
 
             cout << "Você agora tem R$" << dinheiro <<" e seu multiplicador foi resetado"<< endl;
             multiplicador = 1;
             //avançar para a próxima pergunta mais facil
-            p_atual = caminho.escolhaCaminho(p_atual, resposta_certa);
-           //avançar através das conexões do grafo
-           erros++;
+            p_atual = arvorezinha.escolhaCaminho(p_atual, resposta_certa);
+            erros++;
+            
+            //JOGO ACABA AO PERDER
+            if(erros>2){
+                cout<< "\nVocê perdeu =( \nSALDO FINAL:" << dinheiro;
+                break;
+            }
 
         }
-        
         
         if(p_atual == 0){
             cout << "Fim de jogo!\nDinheiro final: R$" << dinheiro<<"\nObrigado por jogar!!!" << endl;
