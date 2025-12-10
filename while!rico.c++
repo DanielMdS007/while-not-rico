@@ -5,7 +5,7 @@ const int MAX_VERTICES = 15;
 
 class TabelaHash {
   private:
-    static const int MAX = 15;
+    static const int MAX = 16;
 
     struct No {
         int chave;
@@ -256,6 +256,7 @@ int main()
     bool rico = false;
 
     while(!rico) {
+        cout << p_atual;
         cout << "\n------------------------" << endl;
         cout << "Rodada Atual: " << rodada << endl;
 
